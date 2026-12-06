@@ -16,6 +16,14 @@ Runs a function in a separate thread in a web browser or Node.js.
 
 * Why use workers at all? In a web browser, it's about not freezing the app while doing "heavy computation". In Node.js, it's about not freezing the server while doing "heavy computation". And while freezing an app in a web browser is somewhat bearable, the main appeal of Node.js from the point of its creation has been that it doesn't "fork" the process for each incoming HTTP request, outperforming "classic" web servers by using an "event loop" instead, which quickly backstabs if that "event loop" is accidentally blocked by a "heavy computation".
 
+## Limitations
+
+While this package manages to resolve the issues outlined above, it also imposes a couple of restrictions of its own, which narrows its scope of application:
+
+* The code must not be [transpiled](#transpilers) using Babel, i.e. you should write your entire application (or package) using browser-compatible javascript syntax.
+* The code inside a worker function can't use any `npm` modules, i.e. it must be written (or copy-pasted) entirely by yourself.
+* The code can't be used on websites that're served with overly-restrictive custom `Content-Security-Policy` [headers](#content-security-policy).
+
 ## Install
 
 ```
