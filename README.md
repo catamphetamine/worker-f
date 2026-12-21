@@ -20,7 +20,7 @@ Runs a function in a separate thread in a web browser or Node.js.
 
 While this package manages to resolve the issues outlined above, it also imposes a couple of restrictions of its own, which narrows its scope of application:
 
-* The code must not be [transpiled](#transpilers) using Babel, i.e. you should write your entire application (or package) using browser-compatible javascript syntax.
+* The code inside a worker function should be written using widely-compatible javascript syntax so that your [transpiler](#transpilers) doesn't add any unexpected polyfill functions to it.
 * The code inside a worker function can't use any `npm` modules, i.e. it must be written (or copy-pasted) entirely by yourself.
 * The code can't be used on websites that're served with overly-restrictive custom `Content-Security-Policy` [headers](#content-security-policy).
 
@@ -615,7 +615,30 @@ Also, if instead of throwing an `error`, a worker function sends it to the main 
 
 ## Transpilers
 
-This package can't be used with any transpilers such as [Babel](https://babeljs.io). This is because they insert their own helper functions at the top level of the transpiled code, so those helper functions become undeclared [external dependencies](#external-dependencies) that aren't possible to be declared beforehand in the original source code. As a result, when running such transpiled code, it throws an error: `<helper-function-name> is not defined`.
+If your app uses a transpiler such as [Babel](https://babeljs.io), make sure to write the code of a worker function using widely-compatible javascript syntax so that your transpiler doesn't add any unexpected polyfill functions to it. For example, Babel tends to add a bunch of helper polyfilling functions at the top level of the transpiled code, and then use those helper functions in the transpiled code, so those helper functions become undeclared [external dependencies](#external-dependencies) that aren't possible to be declared beforehand in the original source code. As a result, when running such transpiled code, it throws an error: `<helper-function-name> is not defined`.
+
+One workaround for Babel is to use "ESM-only" preset, which avoids adding those usual helper functions at the top of the transpiled code, and enables support for basically any web browsers released since mid-2017. This means no Internet Explorer, but modern frameworks like React 18+, Next.js 13+, Vue 3+, Nuxt 3+ do not support Internet Explorer either because it's time to move forward.
+
+<details>
+<summary>See Babel config for "ESM-only" preset</summary>
+
+######
+
+```json
+{
+  "presets": [
+    ["@babel/env", {
+      "modules": false,
+      "bugfixes": true,
+      "loose": true,
+      "targets": {
+        "esmodules": true
+      }
+    }]
+  ]
+}
+```
+</details>
 
 ## Content Security Policy
 
